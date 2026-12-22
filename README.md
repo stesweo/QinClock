@@ -9,6 +9,20 @@ Gradle 8.7+ installed: `gradle assembleRelease`. The APK ends up in `app/build/o
 It is signed with the debug key so it installs directly (`adb install app-release.apk`).
 Min SDK 30 (Android 11 / LineageOS 18.1), target SDK 30.
 
+## Releases (GitHub Actions)
+Every push to `main` builds a signed APK and publishes it as a GitHub Release
+(`.github/workflows/build-apk.yml`). To update the phone, download the newest APK from Releases
+and open it: it installs over the old version and keeps your alarms.
+
+That works because every build is signed with the same key and has a higher version code
+(`versionCode` = the workflow run number). The key lives in repo secrets:
+`KEYSTORE_BASE64` (the .jks, base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS`. Keep a backup of the
+.jks somewhere safe: if it is lost, future builds can't update installed copies (you would have
+to uninstall first, which deletes the alarms). Never commit it.
+
+Local `gradle assembleRelease` falls back to the debug key; don't mix a locally built APK with
+the Releases ones, Android treats them as different signers.
+
 ## Keys
 | Where | Keys |
 |---|---|
