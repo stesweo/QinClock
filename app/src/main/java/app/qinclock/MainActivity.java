@@ -1,6 +1,5 @@
 package app.qinclock;
 
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -19,7 +18,7 @@ import java.util.ArrayDeque;
  * goes up one level.
  */
 public class MainActivity extends AppCompatActivity {
-    private static final String[] TABS = {"Alarm", "Timer", "Watch", "World", "Setup"};
+    private static final String[] TABS = {"ALM", "TMR", "STW", "WLD", "SET"};
 
     private final Screen[] tabs = new Screen[TABS.length];
     private final TextView[] tabViews = new TextView[TABS.length];
@@ -29,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout tabBar;
     private TextView title;
     private TextView hint;
+    private TextView date;
     private int cur;
     private Screen shown;
     private boolean resumed;
@@ -41,6 +41,14 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(4));
+
+        LinearLayout brand = new LinearLayout(this);
+        brand.addView(Ui.text(this, "QIN \u00B7 QUARTZ", 11, Theme.dim), Ui.weight(1f));
+        date = Ui.text(this, Fmt.date(), 11, Theme.dim);
+        brand.addView(date);
+        brand.setPadding(Theme.dp(2), 0, Theme.dp(2), Theme.dp(4));
+        root.addView(brand, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         tabBar = new LinearLayout(this);
         tabBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -55,15 +63,15 @@ public class MainActivity extends AppCompatActivity {
         }
 
         title = Ui.text(this, "", 16, Theme.accent);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setPadding(Theme.dp(4), Theme.dp(6), 0, Theme.dp(6));
         title.setVisibility(View.GONE);
 
         content = new FrameLayout(this);
 
-        hint = Ui.text(this, "", 11, Theme.dim);
+        hint = Ui.text(this, "", 11, Theme.onAccent);
         hint.setGravity(android.view.Gravity.CENTER);
-        hint.setPadding(0, Theme.dp(4), 0, Theme.dp(2));
+        hint.setPadding(Theme.dp(2), Theme.dp(4), Theme.dp(2), Theme.dp(4));
+        hint.setBackground(Theme.shape(Theme.accent, 0, 0, 3));
 
         root.addView(tabBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -88,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        date.setText(Fmt.date());
         if (shown != null) shown.show();
     }
 
@@ -152,8 +161,7 @@ public class MainActivity extends AppCompatActivity {
             for (int i = 0; i < TABS.length; i++) {
                 boolean sel = i == cur;
                 tabViews[i].setTextColor(sel ? Theme.onAccentCont : Theme.dim);
-                tabViews[i].setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-                tabViews[i].setBackground(sel ? Theme.shape(Theme.accentCont, 0, 0, 16) : null);
+                tabViews[i].setBackground(sel ? Theme.shape(Theme.accentCont, 0, 0, 3) : null);
             }
         }
         refreshHint();

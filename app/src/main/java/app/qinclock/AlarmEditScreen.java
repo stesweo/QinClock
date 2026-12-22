@@ -1,14 +1,11 @@
 package app.qinclock;
 
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
  * Edit one alarm. Up/Down move between rows. On the time row: Left/Right change the highlighted
@@ -36,12 +33,12 @@ final class AlarmEditScreen extends Screen {
 
     private LinearLayout timeRow;
     private LinearLayout daysRow;
-    private TextView tvH;
-    private TextView tvM;
+    private SegView tvH;
+    private SegView tvM;
     private TextView tvAp;
     private TextView daysLabel;
     private TextView enabledLabel;
-    private MaterialSwitch enabledSwitch;
+    private TextView enabledFlag;
     private TextView deleteLabel;
     private final TextView[] dayTv = new TextView[7];
 
@@ -87,7 +84,8 @@ final class AlarmEditScreen extends Screen {
         tvM = timeField();
         tvAp = Ui.text(a, "", 20, Theme.text);
         tvAp.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(6));
-        TextView colon = Ui.text(a, ":", 40, Theme.dim);
+        SegView colon = new SegView(a, 46, Theme.text);
+        colon.setText(":");
         timeRow.addView(tvH);
         timeRow.addView(colon);
         timeRow.addView(tvM);
@@ -164,11 +162,8 @@ final class AlarmEditScreen extends Screen {
         LinearLayout en = Ui.row(a, true);
         enabledLabel = Ui.text(a, "", 16, Theme.text);
         en.addView(enabledLabel, Ui.weight(1f));
-        enabledSwitch = new MaterialSwitch(a);
-        enabledSwitch.setFocusable(false);
-        enabledSwitch.setChecked(enabled);
-        enabledSwitch.setOnClickListener(v -> toggleEnabled());
-        en.addView(enabledSwitch);
+        enabledFlag = Ui.text(a, "", 12, Theme.text);
+        en.addView(enabledFlag);
         en.setOnClickListener(v -> toggleEnabled());
         col.addView(en, Ui.rowLp());
 
@@ -210,17 +205,16 @@ final class AlarmEditScreen extends Screen {
 
     // ---- time editing ----------------------------------------------------------------------
 
-    private TextView timeField() {
-        TextView t = Ui.text(a, "00", 40, Theme.text);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(Theme.dp(6), Theme.dp(2), Theme.dp(6), Theme.dp(2));
+    private SegView timeField() {
+        SegView t = new SegView(a, 46, Theme.text);
+        t.setText("00");
+        t.setPadding(Theme.dp(5), Theme.dp(5), Theme.dp(5), Theme.dp(5));
         return t;
     }
 
-    private void style(TextView t, boolean selected) {
-        t.setBackground(selected ? Theme.shape(Theme.accent, 0, 0, 10) : null);
-        t.setTextColor(selected ? Theme.onAccent : Theme.text);
+    private void style(SegView t, boolean selected) {
+        t.setBackground(selected ? Theme.shape(Theme.accent, 0, 0, 4) : null);
+        t.setColor(selected ? Theme.onAccent : Theme.text);
     }
 
     private void renderTime() {
@@ -230,7 +224,7 @@ final class AlarmEditScreen extends Screen {
         tvAp.setText(hour < 12 ? "AM" : "PM");
         style(tvH, f && field == 0);
         style(tvM, f && field == 1);
-        tvAp.setBackground(f && field == 2 ? Theme.shape(Theme.accent, 0, 0, 10) : null);
+        tvAp.setBackground(f && field == 2 ? Theme.shape(Theme.accent, 0, 0, 4) : null);
         tvAp.setTextColor(f && field == 2 ? Theme.onAccent : Theme.text);
     }
 
@@ -320,7 +314,7 @@ final class AlarmEditScreen extends Screen {
             boolean on = (days & (1 << i)) != 0;
             int fill = on ? Theme.accent : Theme.cardHi;
             int stroke = Theme.text;
-            dayTv[i].setBackground(Theme.shape(fill, stroke, f && i == dayCur ? 2f : 0f, 8));
+            dayTv[i].setBackground(Theme.shape(fill, stroke, f && i == dayCur ? 2f : 0f, 3));
             dayTv[i].setTextColor(on ? Theme.onAccent : Theme.dim);
         }
         daysLabel.setText(new Alarm(0, 0, 0, days, true).daysLabel());
@@ -337,7 +331,7 @@ final class AlarmEditScreen extends Screen {
     private void renderEnabled() {
         enabledLabel.setText(enabled ? "Alarm on" : "Alarm off");
         enabledLabel.setTextColor(enabled ? Theme.text : Theme.dim);
-        enabledSwitch.setChecked(enabled);
+        Ui.flag(enabledFlag, enabled);
     }
 
     // ---- save ------------------------------------------------------------------------------

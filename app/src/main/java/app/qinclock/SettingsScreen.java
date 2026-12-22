@@ -1,8 +1,15 @@
 package app.qinclock;
 
+import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
@@ -18,6 +25,7 @@ final class SettingsScreen extends Screen {
     private TextView vSnooze;
     private TextView vSilence;
     private TextView vVibrate;
+    private TextView vAccess;
 
     SettingsScreen(MainActivity a) {
         super(a);
@@ -52,6 +60,8 @@ final class SettingsScreen extends Screen {
             render();
         });
 
+        vAccess = setting(col, "Ring screen", v -> requestAccess());
+
         TextView about = Ui.text(a, "Qin Clock 1.0\nOK select  Up/Down move\n< > tabs  Menu: setup", 12, Theme.dim);
         about.setPadding(Theme.dp(6), Theme.dp(14), 0, 0);
         col.addView(about);
@@ -75,6 +85,33 @@ final class SettingsScreen extends Screen {
         return value;
     }
 
+    /** The first permission still missing for the ring screen, or null. */
+    private Intent missingAccess() {
+        NotificationManager nm = a.getSystemService(NotificationManager.class);
+        Uri pkg = Uri.parse("package:" + a.getPackageName());
+        if (!nm.areNotificationsEnabled()) {
+            return new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName());
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !nm.canUseFullScreenIntent()) {
+            return new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg);
+        }
+        if (!Settings.canDrawOverlays(a)) {
+            return new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg);
+        }
+        return null;
+    }
+
+    private void requestAccess() {
+        Intent i = missingAccess();
+        if (i == null) return;
+        try {
+            a.startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(a, "Allow it in Android Settings > Apps", Toast.LENGTH_LONG).show();
+        }
+    }
+
     private static int next(int[] values, int cur) {
         for (int i = 0; i < values.length; i++) if (values[i] == cur) return values[(i + 1) % values.length];
         return values[0];
@@ -86,5 +123,6 @@ final class SettingsScreen extends Screen {
         vSnooze.setText(Store.snoozeMin(a) + " min");
         vSilence.setText(Store.silenceMin(a) + " min");
         vVibrate.setText(Store.vibrate(a) ? "On" : "Off");
+        vAccess.setText(missingAccess() == null ? "Ready" : "Allow");
     }
 }

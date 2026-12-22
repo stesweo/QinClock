@@ -1,27 +1,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!--
-      "Ember" light variant (shown when the phone is in light mode).
-      Material 3 DayNight base, custom color roles. Dark variant lives in values-night.
+      Light: classic grey-green LCD with dark ink.
+      Material 3 DayNight base, custom color roles. Dark "backlight" variant lives in values-night.
     -->
     <style name="Theme.QinClock" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#B45309</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#FFDDB8</item>
-        <item name="colorOnPrimaryContainer">#2B1700</item>
+        <item name="colorPrimary">#1B2416</item>
+        <item name="colorOnPrimary">#C9D5B2</item>
+        <item name="colorPrimaryContainer">#1B2416</item>
+        <item name="colorOnPrimaryContainer">#C9D5B2</item>
         <item name="colorSecondary">#765A2F</item>
         <item name="colorOnSecondary">#FFFFFF</item>
         <item name="colorSecondaryContainer">#FFDDB0</item>
         <item name="colorOnSecondaryContainer">#2A1800</item>
         <item name="colorTertiary">#4C6544</item>
         <item name="colorOnTertiary">#FFFFFF</item>
-        <item name="colorError">#BA1A1A</item>
+        <item name="colorError">#8C1D12</item>
         <item name="colorOnError">#FFFFFF</item>
-        <item name="colorSurface">#FFF8F3</item>
-        <item name="colorOnSurface">#201B14</item>
+        <item name="colorSurface">#AEBB97</item>
+        <item name="colorOnSurface">#1B2416</item>
         <item name="colorSurfaceVariant">#F0E0CF</item>
-        <item name="colorOnSurfaceVariant">#4F4538</item>
-        <item name="colorSurfaceContainerHigh">#F3E7DB</item>
-        <item name="colorSurfaceContainerHighest">#EDE0D4</item>
+        <item name="colorOnSurfaceVariant">#3F4A34</item>
+        <item name="colorSurfaceContainerHigh">#C2CEAB</item>
+        <item name="colorSurfaceContainerHighest">#D0DBBB</item>
         <item name="colorOutline">#817567</item>
         <item name="android:windowBackground">?attr/colorSurface</item>
         <item name="android:navigationBarColor">?attr/colorSurface</item>

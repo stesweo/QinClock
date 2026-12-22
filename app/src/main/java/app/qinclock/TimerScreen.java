@@ -1,6 +1,5 @@
 package app.qinclock;
 
-import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -17,7 +16,7 @@ import android.widget.Toast;
  */
 final class TimerScreen extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private TextView disp;
+    private SegView disp;
     private TextView sub;
     private Bar bar;
     private int digits = 500; // HHMMSS as a number, e.g. 500 = 00:05:00
@@ -41,10 +40,8 @@ final class TimerScreen extends Screen {
         col.setGravity(Gravity.CENTER);
         col.setPadding(Theme.dp(8), 0, Theme.dp(8), 0);
 
-        disp = Ui.text(a, "00:05:00", 40, Theme.text);
-        disp.setTypeface(Typeface.DEFAULT_BOLD);
-        disp.setFontFeatureSettings("tnum");
-        disp.setGravity(Gravity.CENTER);
+        disp = new SegView(a, 48, Theme.text);
+        disp.setText("00:05:00");
 
         sub = Ui.text(a, "", 14, Theme.dim);
         sub.setGravity(Gravity.CENTER);
@@ -57,7 +54,7 @@ final class TimerScreen extends Screen {
         col.addView(sub, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(bar, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(8)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(14)));
         col.setOnClickListener(v -> primary());
         digits = digitsFromSecs(Store.timerTotal(a) / 1000);
         return col;
@@ -195,7 +192,7 @@ final class TimerScreen extends Screen {
         if (st == 0) {
             disp.setText(String.format(java.util.Locale.US, "%02d:%02d:%02d",
                     digits / 10000, (digits / 100) % 100, digits % 100));
-            disp.setTextColor(Theme.text);
+            disp.setColor(Theme.text);
             sub.setText("Type a time, then OK");
             bar.setFraction(0f);
             return;
@@ -203,7 +200,7 @@ final class TimerScreen extends Screen {
         long left = st == 1 ? Math.max(0, Store.timerEnd(a) - System.currentTimeMillis())
                 : Store.timerLeft(a);
         disp.setText(Fmt.hms((left + 999) / 1000));
-        disp.setTextColor(st == 2 ? Theme.dim : Theme.text);
+        disp.setColor(st == 2 ? Theme.dim : Theme.text);
         sub.setText(st == 2 ? "Paused" : "of " + Fmt.hms(total / 1000));
         bar.setFraction(total > 0 ? 1f - (float) left / total : 0f);
     }

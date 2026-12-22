@@ -1,7 +1,8 @@
 # Qin Clock
 
 A D-pad-first clock app for the Qin F21 Pro (2.8" 640x480 portrait, LineageOS): alarms, timer,
-stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), Material 3 theme.
+stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), styled like a retro
+LCD digital watch.
 
 ## Build
 Open this folder in Android Studio (Hedgehog or newer, JDK 17) and press Run, or from a shell with
@@ -32,7 +33,12 @@ the Releases ones, Android treats them as different signers.
 | Timer | digits: set time - Up/Down: +/-1 min - OK: start/pause - Del or *: stop/clear |
 | Stopwatch | OK: start/stop - Up or #: lap - Down or *: reset |
 | World | OK twice on a city removes it |
-| Ringing | OK: snooze (focused first) - Down, OK: dismiss - volume keys: snooze |
+| Ringing | OK: dismiss - power or end-call: snooze - volume keys: snooze |
+
+## Ring screen
+The screen wakes when an alarm or timer rings. To have the ring screen open even while you are using
+the phone, open Setup > Ring screen and allow each permission until it shows "Ready".
+Apps cannot read the power key, so the app treats "screen turned off while ringing" as that key.
 
 ## Battery
 - No background service, no polling. Every wake-up is one `AlarmManager.setAlarmClock()` entry.
@@ -41,8 +47,8 @@ the Releases ones, Android treats them as different signers.
 - No images, no database, no network. Libraries: Material Components only.
 
 ## Theme
-`res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark, "Ember") define the
-Material 3 color roles. `Theme.java` reads those roles, so changing the palette is XML-only.
+`res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark) define the
+Material 3 color roles (dark is a teal "backlight", light a grey-green LCD). `Theme.java` reads those roles, so changing the palette is XML-only.
 Setup tab: Dark / Light / System.
 
 ## Known limits

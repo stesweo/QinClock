@@ -1,10 +1,8 @@
 package app.qinclock;
 
-import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,7 +21,7 @@ final class StopwatchScreen extends Screen {
     private static final int SHOWN_LAPS = 6;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private TextView disp;
+    private SegView disp;
     private LinearLayout lapBox;
     private boolean ticking;
 
@@ -44,10 +42,8 @@ final class StopwatchScreen extends Screen {
         LinearLayout col = Ui.column(a);
         col.setPadding(Theme.dp(8), Theme.dp(10), Theme.dp(8), 0);
 
-        disp = Ui.text(a, "00:00.00", 40, Theme.text);
-        disp.setTypeface(Typeface.DEFAULT_BOLD);
-        disp.setFontFeatureSettings("tnum");
-        disp.setGravity(Gravity.CENTER);
+        disp = new SegView(a, 50, Theme.text);
+        disp.setText("00:00.00");
         col.addView(disp, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 

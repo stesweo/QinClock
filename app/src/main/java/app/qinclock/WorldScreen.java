@@ -6,12 +6,9 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.TimeZone;
 
 /** World clock. Local time first, then saved cities. OK on a city twice removes it. */
@@ -68,7 +65,7 @@ final class WorldScreen extends Screen {
 
         LinearLayout add = Ui.row(a, true);
         add.setTag("+");
-        add.addView(Ui.text(a, "+  Add city", 16, Theme.accent));
+        add.addView(Ui.text(a, "+ ADD CITY", 15, Theme.accent));
         add.setOnClickListener(v -> a.push(new CityPickerScreen(a)));
         list.addView(add, Ui.rowLp());
 
@@ -95,16 +92,21 @@ final class WorldScreen extends Screen {
         left.addView(subTv);
         r.addView(left, Ui.weight(1f));
 
-        final TextView timeTv = Ui.text(a, "", 24, Theme.text);
+        final SegView timeTv = new SegView(a, 24, Theme.text);
         r.addView(timeTv);
+        final TextView apTv = Ui.text(a, "", 10, Theme.text);
+        apTv.setPadding(Theme.dp(3), 0, 0, 0);
+        if (!Fmt.is24(a)) r.addView(apTv);
 
         final boolean[] armed = {false};
         updaters.add(() -> {
             if (armed[0]) return;
             long now = System.currentTimeMillis();
-            SimpleDateFormat fmt = new SimpleDateFormat(Fmt.pattern(a), Locale.getDefault());
-            fmt.setTimeZone(tz);
-            timeTv.setText(fmt.format(new Date(now)));
+            Calendar there = Calendar.getInstance(tz);
+            there.setTimeInMillis(now);
+            int h = there.get(Calendar.HOUR_OF_DAY);
+            timeTv.setText(Fmt.two(Fmt.is24(a) ? h : Fmt.h12(h)) + ":" + Fmt.two(there.get(Calendar.MINUTE)));
+            apTv.setText(h < 12 ? "AM" : "PM");
             subTv.setText(describe(tz, now));
         });
 

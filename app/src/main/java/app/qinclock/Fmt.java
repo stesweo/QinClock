@@ -31,6 +31,12 @@ final class Fmt {
         return is24(c) ? "HH:mm" : "h:mm a";
     }
 
+    /** Watch-face date, e.g. "TUE 22 DEC". */
+    static String date() {
+        return new java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.US)
+                .format(new java.util.Date()).toUpperCase(java.util.Locale.US);
+    }
+
     /** "2h 5m" style, rounded up to the minute. */
     static String until(long ms) {
         long mins = (ms + 59999) / 60000;
