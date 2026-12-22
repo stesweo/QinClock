@@ -29,4 +29,14 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!--
+      Main screen only. Android 12+ draws a system splash for every opaque activity and older
+      versions draw a preview window; a translucent window with no preview gets neither.
+      The app still paints a solid background, so it looks the same.
+    -->
+    <style name="Theme.QinClock.Launch">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
 </resources>
