@@ -43,6 +43,14 @@ final class AlarmsScreen extends Screen {
 
         list.removeAllViews();
 
+        if (SettingsScreen.missingAccess(a) != null) {
+            LinearLayout warn = Ui.row(a, true);
+            warn.setTag(-3);
+            warn.addView(Ui.text(a, "! ALLOW RING SCREEN", 14, Theme.error));
+            warn.setOnClickListener(v -> SettingsScreen.requestAccess(a));
+            list.addView(warn, Ui.rowLp());
+        }
+
         LinearLayout add = Ui.row(a, true);
         add.setTag(-1);
         add.addView(Ui.text(a, "+ NEW ALARM", 15, Theme.accent));

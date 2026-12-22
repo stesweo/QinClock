@@ -33,7 +33,7 @@ the Releases ones, Android treats them as different signers.
 | Timer | digits: set time - Up/Down: +/-1 min - OK: start/pause - Del or *: stop/clear |
 | Stopwatch | OK: start/stop - Up or #: lap - Down or *: reset |
 | World | OK twice on a city removes it |
-| Ringing | OK: dismiss - power or end-call: snooze - volume keys: snooze |
+| Ringing | OK: dismiss - Back: snooze - volume, power or end-call keys: snooze too |
 
 ## Ring screen
 The screen wakes when an alarm or timer rings. To have the ring screen open even while you are using

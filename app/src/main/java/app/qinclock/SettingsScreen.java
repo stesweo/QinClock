@@ -2,6 +2,7 @@ package app.qinclock;
 
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -60,7 +61,7 @@ final class SettingsScreen extends Screen {
             render();
         });
 
-        vAccess = setting(col, "Ring screen", v -> requestAccess());
+        vAccess = setting(col, "Ring screen", v -> requestAccess(a));
 
         TextView about = Ui.text(a, "Qin Clock 1.0\nOK select  Up/Down move\n< > tabs  Menu: setup", 12, Theme.dim);
         about.setPadding(Theme.dp(6), Theme.dp(14), 0, 0);
@@ -86,7 +87,7 @@ final class SettingsScreen extends Screen {
     }
 
     /** The first permission still missing for the ring screen, or null. */
-    private Intent missingAccess() {
+    static Intent missingAccess(Context a) {
         NotificationManager nm = a.getSystemService(NotificationManager.class);
         Uri pkg = Uri.parse("package:" + a.getPackageName());
         if (!nm.areNotificationsEnabled()) {
@@ -102,8 +103,8 @@ final class SettingsScreen extends Screen {
         return null;
     }
 
-    private void requestAccess() {
-        Intent i = missingAccess();
+    static void requestAccess(Context a) {
+        Intent i = missingAccess(a);
         if (i == null) return;
         try {
             a.startActivity(i);
@@ -123,6 +124,6 @@ final class SettingsScreen extends Screen {
         vSnooze.setText(Store.snoozeMin(a) + " min");
         vSilence.setText(Store.silenceMin(a) + " min");
         vVibrate.setText(Store.vibrate(a) ? "On" : "Off");
-        vAccess.setText(missingAccess() == null ? "Ready" : "Allow");
+        vAccess.setText(missingAccess(a) == null ? "Ready" : "Allow");
     }
 }
