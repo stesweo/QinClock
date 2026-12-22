@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.qinclock'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.qinclock'
+        // LineageOS 18.1 (Android 11) is the oldest build the F21 Pro is likely to run.
+        minSdk 30
+        // Kept at 30 on purpose: no foreground-service-type declarations, and
+        // exact alarms via setAlarmClock need no special permission.
+        targetSdk 30
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Signs with the debug key so the APK installs without extra setup.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Material 3 (stable, not the Expressive alpha). R8 strips what we don't use.
+    implementation 'com.google.android.material:material:1.12.0'
+}
