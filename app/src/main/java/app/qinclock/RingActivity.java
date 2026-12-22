@@ -86,14 +86,7 @@ public class RingActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        RingService.uiVisible = true;
         if (!RingService.active) finishAndRemoveTask();
-    }
-
-    @Override
-    protected void onPause() {
-        RingService.uiVisible = false;
-        super.onPause();
     }
 
     @Override

@@ -1,4 +1,4 @@
-# Qin Clock
+# Clock
 
 A D-pad-first clock app for the Qin F21 Pro (2.8" 640x480 portrait, LineageOS): alarms, timer,
 stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), styled like a retro
@@ -36,14 +36,15 @@ the Releases ones, Android treats them as different signers.
 | Ringing | OK: dismiss - Back: snooze - volume, power or end-call keys: snooze too |
 
 ## Ring screen
-The screen wakes when an alarm or timer rings. To have the ring screen open even while you are using
-the phone, open Setup > Ring screen and allow each permission until it shows "Ready".
+The screen wakes when an alarm or timer rings, and the ring screen shows over the lock screen. While
+you are using the phone, Android shows a banner with Snooze and Dismiss instead. If the alarm list
+shows "! ALLOW RING SCREEN", select it and grant what it asks for.
 Apps cannot read the power key, so the app treats "screen turned off while ringing" as that key.
 
 ## Battery
 - No background service, no polling. Every wake-up is one `AlarmManager.setAlarmClock()` entry.
 - The ringing service exists only while something rings, with a bounded wake lock.
-- Tickers (timer 4/s, stopwatch 20/s, world clock 1/min) run only while that tab is on screen.
+- Tickers (timer 4/s, stopwatch 20/s, world clock and header clock 1/s) run only while that tab is on screen.
 - No images, no database, no network. Libraries: Material Components only.
 
 ## Theme

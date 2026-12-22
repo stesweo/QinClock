@@ -22,7 +22,7 @@ final class WorldScreen extends Screen {
         @Override
         public void run() {
             for (Runnable r : updaters) r.run();
-            if (ticking) handler.postDelayed(this, 60000 - System.currentTimeMillis() % 60000 + 50);
+            if (ticking) handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000 + 5);
         }
     };
 
@@ -92,7 +92,7 @@ final class WorldScreen extends Screen {
         left.addView(subTv);
         r.addView(left, Ui.weight(1f));
 
-        final SegView timeTv = new SegView(a, 24, Theme.text);
+        final SegView timeTv = new SegView(a, 20, Theme.text);
         r.addView(timeTv);
         final TextView apTv = Ui.text(a, "", 10, Theme.text);
         apTv.setPadding(Theme.dp(3), 0, 0, 0);
@@ -105,7 +105,7 @@ final class WorldScreen extends Screen {
             Calendar there = Calendar.getInstance(tz);
             there.setTimeInMillis(now);
             int h = there.get(Calendar.HOUR_OF_DAY);
-            timeTv.setText(Fmt.two(Fmt.is24(a) ? h : Fmt.h12(h)) + ":" + Fmt.two(there.get(Calendar.MINUTE)));
+            timeTv.setText(Fmt.digits(a, there));
             apTv.setText(h < 12 ? "AM" : "PM");
             subTv.setText(describe(tz, now));
         });

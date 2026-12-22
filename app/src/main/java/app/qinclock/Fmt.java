@@ -31,6 +31,13 @@ final class Fmt {
         return is24(c) ? "HH:mm" : "h:mm a";
     }
 
+    /** Current-time digits with seconds, e.g. "09:15:07". */
+    static String digits(Context c, java.util.Calendar t) {
+        int h = t.get(java.util.Calendar.HOUR_OF_DAY);
+        return two(is24(c) ? h : h12(h)) + ":" + two(t.get(java.util.Calendar.MINUTE))
+                + ":" + two(t.get(java.util.Calendar.SECOND));
+    }
+
     /** Watch-face date, e.g. "TUE 22 DEC". */
     static String date() {
         return new java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.US)

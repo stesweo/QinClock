@@ -43,9 +43,6 @@ public class RingService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable giveUp = this::missed;
 
-    /** True while RingActivity is on screen. */
-    static volatile boolean uiVisible;
-
     /** Screen-off events this soon after ringing starts are not treated as a button press. */
     private static final long BUTTON_GUARD_MS = 1500;
 
@@ -212,13 +209,6 @@ public class RingService extends Service {
         screenLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
                 | PowerManager.ACQUIRE_CAUSES_WAKEUP, "qinclock:screen");
         screenLock.acquire(Store.silenceMin(this) * 60000L + 15000L);
-        if (!uiVisible) {
-            try {
-                startActivity(uiIntent()); // allowed in the background with "display over apps"
-            } catch (Exception ignored) {
-                // the notification is still there
-            }
-        }
     }
 
     private void snooze() {

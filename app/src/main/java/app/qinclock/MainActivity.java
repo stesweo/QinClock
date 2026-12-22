@@ -1,6 +1,8 @@
 package app.qinclock;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +13,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayDeque;
+import java.util.Calendar;
 
 /**
  * Single-activity shell: a tab strip, a content frame and a key-hint line. Navigation is
@@ -29,6 +32,20 @@ public class MainActivity extends AppCompatActivity {
     private TextView title;
     private TextView hint;
     private TextView date;
+    private TextView amPm;
+    private SegView now;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() {
+        @Override
+        public void run() {
+            Calendar t = Calendar.getInstance();
+            date.setText(Fmt.date());
+            now.setText(Fmt.digits(MainActivity.this, t));
+            amPm.setText(Fmt.is24(MainActivity.this) ? "" : t.get(Calendar.AM_PM) == Calendar.AM ? "AM" : "PM");
+            handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000 + 5);
+        }
+    };
     private int cur;
     private Screen shown;
     private boolean resumed;
@@ -42,12 +59,17 @@ public class MainActivity extends AppCompatActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(4));
 
-        LinearLayout brand = new LinearLayout(this);
-        brand.addView(Ui.text(this, "QIN \u00B7 QUARTZ", 11, Theme.dim), Ui.weight(1f));
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
         date = Ui.text(this, Fmt.date(), 11, Theme.dim);
-        brand.addView(date);
-        brand.setPadding(Theme.dp(2), 0, Theme.dp(2), Theme.dp(4));
-        root.addView(brand, new LinearLayout.LayoutParams(
+        top.addView(date, Ui.weight(1f));
+        now = new SegView(this, 20, Theme.text);
+        top.addView(now);
+        amPm = Ui.text(this, "", 10, Theme.text);
+        amPm.setPadding(Theme.dp(3), 0, 0, 0);
+        top.addView(amPm);
+        top.setPadding(Theme.dp(2), 0, Theme.dp(2), Theme.dp(4));
+        root.addView(top, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         tabBar = new LinearLayout(this);
@@ -96,13 +118,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        date.setText(Fmt.date());
+        handler.removeCallbacks(clockTick);
+        clockTick.run();
         if (shown != null) shown.show();
     }
 
     @Override
     protected void onPause() {
         resumed = false;
+        handler.removeCallbacks(clockTick);
         if (shown != null) shown.hide();
         super.onPause();
     }

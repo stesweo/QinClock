@@ -61,12 +61,12 @@ jobs:
           AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
           "$AS" verify --verbose --print-certs "$APK" | grep -E 'Verifies|Signer #1 certificate SHA-256|v2|v3'
           mkdir -p dist
-          cp "$APK" "dist/QinClock-v$VERSION_NAME.apk"
+          cp "$APK" "dist/Clock-v$VERSION_NAME.apk"
           ls -l dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: QinClock-v${{ env.VERSION_NAME }}
+          name: Clock-v${{ env.VERSION_NAME }}
           path: dist/*.apk
 
       - name: Publish release
@@ -74,7 +74,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION_NAME" "dist/QinClock-v$VERSION_NAME.apk" \
-            --title "Qin Clock $VERSION_NAME" \
+          gh release create "v$VERSION_NAME" "dist/Clock-v$VERSION_NAME.apk" \
+            --title "Clock $VERSION_NAME" \
             --notes "Build $VERSION_CODE from ${GITHUB_SHA::7}. Installs over the previous release (same signing key, higher version code)." \
             --target "$GITHUB_SHA" --latest

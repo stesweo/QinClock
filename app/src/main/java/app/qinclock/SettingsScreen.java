@@ -63,7 +63,7 @@ final class SettingsScreen extends Screen {
 
         vAccess = setting(col, "Ring screen", v -> requestAccess(a));
 
-        TextView about = Ui.text(a, "Qin Clock 1.0\nOK select  Up/Down move\n< > tabs  Menu: setup", 12, Theme.dim);
+        TextView about = Ui.text(a, "Clock\nOK select  Up/Down move\n< > tabs  Menu: setup", 12, Theme.dim);
         about.setPadding(Theme.dp(6), Theme.dp(14), 0, 0);
         col.addView(about);
 
@@ -96,9 +96,6 @@ final class SettingsScreen extends Screen {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !nm.canUseFullScreenIntent()) {
             return new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg);
-        }
-        if (!Settings.canDrawOverlays(a)) {
-            return new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg);
         }
         return null;
     }
