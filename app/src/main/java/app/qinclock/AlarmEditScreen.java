@@ -1,11 +1,19 @@
 package app.qinclock;
 
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
 
 /**
  * Edit one alarm. Up/Down move between rows. On the time row: Left/Right change the highlighted
@@ -22,6 +30,8 @@ final class AlarmEditScreen extends Screen {
     private int minute;
     private int days;
     private boolean enabled;
+    private String name;
+    private TextView nameValue;
 
     private int field;
     private int typedCount;
@@ -51,6 +61,7 @@ final class AlarmEditScreen extends Screen {
         minute = al.minute;
         days = al.days;
         enabled = al.enabled;
+        name = al.name;
     }
 
     @Override
@@ -157,6 +168,19 @@ final class AlarmEditScreen extends Screen {
             return false;
         });
         col.addView(daysRow, Ui.rowLp());
+
+        // ---- name row
+        LinearLayout nm = Ui.row(a, true);
+        nm.addView(Ui.text(a, "Name", 16, Theme.text));
+        nameValue = Ui.text(a, "", 15, Theme.text);
+        nameValue.setGravity(Gravity.END);
+        nameValue.setSingleLine(true);
+        nameValue.setEllipsize(TextUtils.TruncateAt.END);
+        nameValue.setPadding(Theme.dp(10), 0, 0, 0);
+        nm.addView(nameValue, Ui.weight(1f));
+        nm.setOnClickListener(v -> askName());
+        col.addView(nm, Ui.rowLp());
+        renderName();
 
         // ---- enabled row
         LinearLayout en = Ui.row(a, true);
@@ -320,6 +344,48 @@ final class AlarmEditScreen extends Screen {
         daysLabel.setText(new Alarm(0, 0, 0, days, true).daysLabel());
     }
 
+    // ---- name ------------------------------------------------------------------------------
+
+    private void askName() {
+        EditText in = new EditText(a);
+        in.setSingleLine(true);
+        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        in.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        in.setFilters(new InputFilter[]{new InputFilter.LengthFilter(24)});
+        in.setText(name);
+        in.setSelection(in.length());
+
+        AlertDialog d = new AlertDialog.Builder(a)
+                .setTitle("Alarm name")
+                .setView(in)
+                .setPositiveButton("Save", (x, w) -> setName(in.getText().toString()))
+                .setNegativeButton("Cancel", null)
+                .create();
+        in.setOnEditorActionListener((v, action, e) -> {
+            if (action != EditorInfo.IME_ACTION_DONE
+                    && (e == null || e.getAction() != KeyEvent.ACTION_DOWN)) return false;
+            setName(in.getText().toString());
+            d.dismiss();
+            return true;
+        });
+        d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        in.requestFocus();
+    }
+
+    private void setName(String s) {
+        s = s.trim();
+        if (!s.equals(name)) {
+            name = s;
+            touched = true;
+            renderName();
+        }
+    }
+
+    private void renderName() {
+        nameValue.setText(name.isEmpty() ? "None" : name);
+    }
+
     // ---- enabled ---------------------------------------------------------------------------
 
     private void toggleEnabled() {
@@ -348,6 +414,7 @@ final class AlarmEditScreen extends Screen {
         al.minute = minute;
         al.days = days;
         al.enabled = enabled;
+        al.name = name;
         if (isNew) al.id = Store.newId(a);
         Store.upsert(a, al);
         Sched.rescheduleAll(a);

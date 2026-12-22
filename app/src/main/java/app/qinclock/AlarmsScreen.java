@@ -2,6 +2,7 @@ package app.qinclock;
 
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -80,6 +81,14 @@ final class AlarmsScreen extends Screen {
         LinearLayout left = Ui.column(a);
         boolean is24 = Fmt.is24(a);
         int color = al.enabled ? Theme.text : Theme.dim;
+
+        if (!al.name.isEmpty()) {
+            TextView name = Ui.text(a, al.name, 13, color);
+            name.setSingleLine(true);
+            name.setEllipsize(TextUtils.TruncateAt.END);
+            name.setPadding(0, 0, Theme.dp(8), Theme.dp(6));
+            left.addView(name);
+        }
 
         LinearLayout time = new LinearLayout(a);
         time.setGravity(Gravity.BOTTOM);

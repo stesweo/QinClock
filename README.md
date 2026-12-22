@@ -29,7 +29,7 @@ the Releases ones, Android treats them as different signers.
 |---|---|
 | Everywhere | Left/Right: switch tab - Up/Down: move cursor - OK: activate - Back: up one level - Menu: Setup |
 | Alarm list | OK: edit - 0: on/off |
-| Alarm edit | Time row: Left/Right change field, digits type (auto-advance), OK next field. Repeat row: Left/Right move, OK or 1-7 toggle day. Back saves |
+| Alarm edit | Time row: Left/Right change field, digits type (auto-advance), OK next field. Repeat row: Left/Right move, OK or 1-7 toggle day. Name row: OK to type a name. Back saves |
 | Timer | digits: set time - Up/Down: +/-1 min - OK: start/pause - Del or *: stop/clear |
 | Stopwatch | OK: start/stop - Up or #: lap - Down or *: reset |
 | World | OK twice on a city removes it |

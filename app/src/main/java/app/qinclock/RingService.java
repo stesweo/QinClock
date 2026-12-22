@@ -131,7 +131,8 @@ public class RingService extends Service {
     private String label() {
         if (type == Sched.TYPE_TIMER) return "Timer";
         Alarm al = Store.alarm(this, id);
-        return al == null ? "Alarm" : "Alarm " + Fmt.time(this, al.hour, al.minute);
+        if (al == null) return "Alarm";
+        return (al.name.isEmpty() ? "Alarm" : al.name) + " " + Fmt.time(this, al.hour, al.minute);
     }
 
     /** Also called at app start: Android 13+ only offers the permission once a channel exists. */

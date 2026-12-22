@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -142,6 +143,10 @@ public class RingActivity extends AppCompatActivity {
         title.addView(icon, new LinearLayout.LayoutParams(Theme.dp(20), Theme.dp(20)));
         kind = Ui.text(this, alarm ? "ALARM" : "TIME UP", 18, GLOW);
         kind.setPadding(Theme.dp(8), 0, 0, 0);
+        kind.setSingleLine(true);
+        kind.setEllipsize(TextUtils.TruncateAt.END);
+        kind.setMaxWidth(getResources().getDisplayMetrics().widthPixels - Theme.dp(52));
+        if (al != null && !al.name.isEmpty()) kind.setText(al.name);
         title.addView(kind);
         col.addView(title, wrap(0));
 
