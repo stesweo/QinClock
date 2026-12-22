@@ -5,6 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.Ringtone;
@@ -14,6 +17,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.widget.Toast;
@@ -38,6 +42,27 @@ public class RingService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable giveUp = this::missed;
+
+    /** Screen-off events this soon after ringing starts are not treated as a button press. */
+    private static final long BUTTON_GUARD_MS = 1500;
+
+    private final Runnable wake = this::wakeScreen;
+    private long ringStart;
+    private PowerManager.WakeLock screenLock;
+
+    /**
+     * Apps never receive the power key (and usually not the end-call key), but both turn the
+     * screen off. The screen is held awake while ringing, so screen-off means a key press.
+     */
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            if (!active || SystemClock.elapsedRealtime() - ringStart < BUTTON_GUARD_MS) return;
+            if (type == Sched.TYPE_ALARM) snooze();
+            else finishRing();
+        }
+    };
+    private boolean screenOffRegistered;
 
     private Ringtone ringtone;
     private Vibrator vibrator;
@@ -67,6 +92,8 @@ public class RingService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+
+        cleanup(); // a second alarm can fire while one is already ringing
 
         type = in.getIntExtra("type", Sched.TYPE_ALARM);
         id = in.getIntExtra("id", 0);
@@ -101,17 +128,21 @@ public class RingService extends Service {
     private String label() {
         if (type == Sched.TYPE_TIMER) return "Timer";
         Alarm al = Store.alarm(this, id);
-        return al == null ? "Alarm" : "Alarm " + Fmt.time(this, al.hour, al.minute);
+        if (al == null) return "Alarm";
+        return (al.name.isEmpty() ? "Alarm" : al.name) + " " + Fmt.time(this, al.hour, al.minute);
     }
 
-    private Notification ringNotification() {
-        NotificationManager nm = getSystemService(NotificationManager.class);
+    /** Also called at app start: Android 13+ only offers the permission once a channel exists. */
+    static void createChannel(Context c) {
         NotificationChannel ch = new NotificationChannel(CH_RING, "Alarms and timers",
                 NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null, null);
         ch.enableVibration(false);
-        nm.createNotificationChannel(ch);
+        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+    }
 
+    private Notification ringNotification() {
+        createChannel(this);
         PendingIntent open = PendingIntent.getActivity(this, 0, uiIntent(),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = new Notification.Builder(this, CH_RING)
@@ -163,6 +194,21 @@ public class RingService extends Service {
             }
         }
         handler.postDelayed(giveUp, silenceMs);
+
+        ringStart = SystemClock.elapsedRealtime();
+        registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        screenOffRegistered = true;
+        // With the screen off, give the full-screen intent a moment to launch first: Android
+        // only shows a heads-up banner instead if the screen is already on.
+        handler.postDelayed(wake, pm.isInteractive() ? 0 : 1000);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void wakeScreen() {
+        PowerManager pm = getSystemService(PowerManager.class);
+        screenLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                | PowerManager.ACQUIRE_CAUSES_WAKEUP, "qinclock:screen");
+        screenLock.acquire(Store.silenceMin(this) * 60000L + 15000L);
     }
 
     private void snooze() {
@@ -190,6 +236,13 @@ public class RingService extends Service {
     private void cleanup() {
         active = false;
         handler.removeCallbacks(giveUp);
+        handler.removeCallbacks(wake);
+        if (screenOffRegistered) {
+            unregisterReceiver(screenOff);
+            screenOffRegistered = false;
+        }
+        if (screenLock != null && screenLock.isHeld()) screenLock.release();
+        screenLock = null;
         if (ringtone != null) {
             ringtone.stop();
             ringtone = null;

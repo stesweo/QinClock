@@ -1,7 +1,8 @@
-# Qin Clock
+# Clock
 
 A D-pad-first clock app for the Qin F21 Pro (2.8" 640x480 portrait, LineageOS): alarms, timer,
-stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), Material 3 theme.
+stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), styled like a retro
+LCD digital watch.
 
 ## Build
 Open this folder in Android Studio (Hedgehog or newer, JDK 17) and press Run, or from a shell with
@@ -28,21 +29,27 @@ the Releases ones, Android treats them as different signers.
 |---|---|
 | Everywhere | Left/Right: switch tab - Up/Down: move cursor - OK: activate - Back: up one level - Menu: Setup |
 | Alarm list | OK: edit - 0: on/off |
-| Alarm edit | Time row: Left/Right change field, digits type (auto-advance), OK next field. Repeat row: Left/Right move, OK or 1-7 toggle day. Back saves |
+| Alarm edit | Time row: Left/Right change field, digits type (auto-advance), OK next field. Repeat row: Left/Right move, OK or 1-7 toggle day. Name row: OK to type a name. Back saves |
 | Timer | digits: set time - Up/Down: +/-1 min - OK: start/pause - Del or *: stop/clear |
 | Stopwatch | OK: start/stop - Up or #: lap - Down or *: reset |
 | World | OK twice on a city removes it |
-| Ringing | OK: snooze (focused first) - Down, OK: dismiss - volume keys: snooze |
+| Ringing | OK: dismiss - Back: snooze - volume, power or end-call keys: snooze too |
+
+## Ring screen
+The screen wakes when an alarm or timer rings, and the ring screen shows over the lock screen. While
+you are using the phone, Android shows a banner with Snooze and Dismiss instead. If the alarm list
+shows "! ALLOW RING SCREEN", select it and grant what it asks for.
+Apps cannot read the power key, so the app treats "screen turned off while ringing" as that key.
 
 ## Battery
 - No background service, no polling. Every wake-up is one `AlarmManager.setAlarmClock()` entry.
 - The ringing service exists only while something rings, with a bounded wake lock.
-- Tickers (timer 4/s, stopwatch 20/s, world clock 1/min) run only while that tab is on screen.
+- Tickers (timer 4/s, stopwatch 20/s, world clock and header clock 1/s) run only while that tab is on screen.
 - No images, no database, no network. Libraries: Material Components only.
 
 ## Theme
-`res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark, "Ember") define the
-Material 3 color roles. `Theme.java` reads those roles, so changing the palette is XML-only.
+`res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark) define the
+Material 3 color roles (dark is a teal "backlight", light a grey-green LCD). `Theme.java` reads those roles, so changing the palette is XML-only.
 Setup tab: Dark / Light / System.
 
 ## Known limits

@@ -1,5 +1,7 @@
 package app.qinclock;
 
+import android.net.Uri;
+
 import java.util.Calendar;
 
 /** One alarm. days is a bitmask: bit0 = Monday ... bit6 = Sunday; 0 = one-shot. */
@@ -11,6 +13,7 @@ final class Alarm {
     int minute;
     int days;
     boolean enabled;
+    String name = ""; // optional, "" = unnamed
 
     Alarm(int id, int hour, int minute, int days, boolean enabled) {
         this.id = id;
@@ -21,7 +24,9 @@ final class Alarm {
     }
 
     Alarm copy() {
-        return new Alarm(id, hour, minute, days, enabled);
+        Alarm c = new Alarm(id, hour, minute, days, enabled);
+        c.name = name;
+        return c;
     }
 
     /** Next trigger strictly after {@code now}, or -1 if none. */
@@ -61,12 +66,15 @@ final class Alarm {
     }
 
     String encode() {
-        return id + "," + hour + "," + minute + "," + days + "," + (enabled ? 1 : 0);
+        return id + "," + hour + "," + minute + "," + days + "," + (enabled ? 1 : 0)
+                + "," + Uri.encode(name); // escapes the , and ; separators
     }
 
     static Alarm decode(String s) {
         String[] p = s.split(",");
-        return new Alarm(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]),
+        Alarm a = new Alarm(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]),
                 Integer.parseInt(p[3]), p[4].equals("1"));
+        if (p.length > 5) a.name = Uri.decode(p[5]); // alarms saved before names have 5 parts
+        return a;
     }
 }

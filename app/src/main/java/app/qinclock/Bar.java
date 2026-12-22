@@ -3,13 +3,11 @@ package app.qinclock;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.view.View;
 
-/** Tiny progress bar: one rounded track, one rounded fill. */
+/** Progress bar made of LCD blocks. */
 final class Bar extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF rect = new RectF();
     private float fraction;
 
     Bar(Context c) {
@@ -24,16 +22,15 @@ final class Bar extends View {
         }
     }
 
+    private static final int BLOCKS = 20;
+
     @Override
     protected void onDraw(Canvas c) {
-        float h = getHeight(), w = getWidth(), r = h / 2f;
-        paint.setColor(Theme.cardHi);
-        rect.set(0, 0, w, h);
-        c.drawRoundRect(rect, r, r, paint);
-        if (fraction > 0f) {
-            paint.setColor(Theme.accent);
-            rect.set(0, 0, Math.max(h, w * fraction), h);
-            c.drawRoundRect(rect, r, r, paint);
+        float h = getHeight(), step = getWidth() / (float) BLOCKS, gap = Theme.dp(2);
+        int lit = (int) Math.ceil(fraction * BLOCKS);
+        for (int i = 0; i < BLOCKS; i++) {
+            paint.setColor(i < lit ? Theme.accent : Theme.ghost(Theme.text));
+            c.drawRect(i * step, 0, (i + 1) * step - gap, h, paint);
         }
     }
 }

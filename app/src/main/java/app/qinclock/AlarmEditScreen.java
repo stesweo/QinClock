@@ -1,14 +1,19 @@
 package app.qinclock;
 
-import android.graphics.Typeface;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.material.materialswitch.MaterialSwitch;
+import androidx.appcompat.app.AlertDialog;
 
 /**
  * Edit one alarm. Up/Down move between rows. On the time row: Left/Right change the highlighted
@@ -25,6 +30,8 @@ final class AlarmEditScreen extends Screen {
     private int minute;
     private int days;
     private boolean enabled;
+    private String name;
+    private TextView nameValue;
 
     private int field;
     private int typedCount;
@@ -36,12 +43,12 @@ final class AlarmEditScreen extends Screen {
 
     private LinearLayout timeRow;
     private LinearLayout daysRow;
-    private TextView tvH;
-    private TextView tvM;
+    private SegView tvH;
+    private SegView tvM;
     private TextView tvAp;
     private TextView daysLabel;
     private TextView enabledLabel;
-    private MaterialSwitch enabledSwitch;
+    private TextView enabledFlag;
     private TextView deleteLabel;
     private final TextView[] dayTv = new TextView[7];
 
@@ -54,6 +61,7 @@ final class AlarmEditScreen extends Screen {
         minute = al.minute;
         days = al.days;
         enabled = al.enabled;
+        name = al.name;
     }
 
     @Override
@@ -87,7 +95,8 @@ final class AlarmEditScreen extends Screen {
         tvM = timeField();
         tvAp = Ui.text(a, "", 20, Theme.text);
         tvAp.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(6));
-        TextView colon = Ui.text(a, ":", 40, Theme.dim);
+        SegView colon = new SegView(a, 46, Theme.text);
+        colon.setText(":");
         timeRow.addView(tvH);
         timeRow.addView(colon);
         timeRow.addView(tvM);
@@ -160,15 +169,25 @@ final class AlarmEditScreen extends Screen {
         });
         col.addView(daysRow, Ui.rowLp());
 
+        // ---- name row
+        LinearLayout nm = Ui.row(a, true);
+        nm.addView(Ui.text(a, "Name", 16, Theme.text));
+        nameValue = Ui.text(a, "", 15, Theme.text);
+        nameValue.setGravity(Gravity.END);
+        nameValue.setSingleLine(true);
+        nameValue.setEllipsize(TextUtils.TruncateAt.END);
+        nameValue.setPadding(Theme.dp(10), 0, 0, 0);
+        nm.addView(nameValue, Ui.weight(1f));
+        nm.setOnClickListener(v -> askName());
+        col.addView(nm, Ui.rowLp());
+        renderName();
+
         // ---- enabled row
         LinearLayout en = Ui.row(a, true);
         enabledLabel = Ui.text(a, "", 16, Theme.text);
         en.addView(enabledLabel, Ui.weight(1f));
-        enabledSwitch = new MaterialSwitch(a);
-        enabledSwitch.setFocusable(false);
-        enabledSwitch.setChecked(enabled);
-        enabledSwitch.setOnClickListener(v -> toggleEnabled());
-        en.addView(enabledSwitch);
+        enabledFlag = Ui.text(a, "", 12, Theme.text);
+        en.addView(enabledFlag);
         en.setOnClickListener(v -> toggleEnabled());
         col.addView(en, Ui.rowLp());
 
@@ -210,17 +229,16 @@ final class AlarmEditScreen extends Screen {
 
     // ---- time editing ----------------------------------------------------------------------
 
-    private TextView timeField() {
-        TextView t = Ui.text(a, "00", 40, Theme.text);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(Theme.dp(6), Theme.dp(2), Theme.dp(6), Theme.dp(2));
+    private SegView timeField() {
+        SegView t = new SegView(a, 46, Theme.text);
+        t.setText("00");
+        t.setPadding(Theme.dp(5), Theme.dp(5), Theme.dp(5), Theme.dp(5));
         return t;
     }
 
-    private void style(TextView t, boolean selected) {
-        t.setBackground(selected ? Theme.shape(Theme.accent, 0, 0, 10) : null);
-        t.setTextColor(selected ? Theme.onAccent : Theme.text);
+    private void style(SegView t, boolean selected) {
+        t.setBackground(selected ? Theme.shape(Theme.accent, 0, 0, 4) : null);
+        t.setColor(selected ? Theme.onAccent : Theme.text);
     }
 
     private void renderTime() {
@@ -230,7 +248,7 @@ final class AlarmEditScreen extends Screen {
         tvAp.setText(hour < 12 ? "AM" : "PM");
         style(tvH, f && field == 0);
         style(tvM, f && field == 1);
-        tvAp.setBackground(f && field == 2 ? Theme.shape(Theme.accent, 0, 0, 10) : null);
+        tvAp.setBackground(f && field == 2 ? Theme.shape(Theme.accent, 0, 0, 4) : null);
         tvAp.setTextColor(f && field == 2 ? Theme.onAccent : Theme.text);
     }
 
@@ -320,10 +338,52 @@ final class AlarmEditScreen extends Screen {
             boolean on = (days & (1 << i)) != 0;
             int fill = on ? Theme.accent : Theme.cardHi;
             int stroke = Theme.text;
-            dayTv[i].setBackground(Theme.shape(fill, stroke, f && i == dayCur ? 2f : 0f, 8));
+            dayTv[i].setBackground(Theme.shape(fill, stroke, f && i == dayCur ? 2f : 0f, 3));
             dayTv[i].setTextColor(on ? Theme.onAccent : Theme.dim);
         }
         daysLabel.setText(new Alarm(0, 0, 0, days, true).daysLabel());
+    }
+
+    // ---- name ------------------------------------------------------------------------------
+
+    private void askName() {
+        EditText in = new EditText(a);
+        in.setSingleLine(true);
+        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        in.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        in.setFilters(new InputFilter[]{new InputFilter.LengthFilter(24)});
+        in.setText(name);
+        in.setSelection(in.length());
+
+        AlertDialog d = new AlertDialog.Builder(a)
+                .setTitle("Alarm name")
+                .setView(in)
+                .setPositiveButton("Save", (x, w) -> setName(in.getText().toString()))
+                .setNegativeButton("Cancel", null)
+                .create();
+        in.setOnEditorActionListener((v, action, e) -> {
+            if (action != EditorInfo.IME_ACTION_DONE
+                    && (e == null || e.getAction() != KeyEvent.ACTION_DOWN)) return false;
+            setName(in.getText().toString());
+            d.dismiss();
+            return true;
+        });
+        d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        in.requestFocus();
+    }
+
+    private void setName(String s) {
+        s = s.trim();
+        if (!s.equals(name)) {
+            name = s;
+            touched = true;
+            renderName();
+        }
+    }
+
+    private void renderName() {
+        nameValue.setText(name.isEmpty() ? "None" : name);
     }
 
     // ---- enabled ---------------------------------------------------------------------------
@@ -337,7 +397,7 @@ final class AlarmEditScreen extends Screen {
     private void renderEnabled() {
         enabledLabel.setText(enabled ? "Alarm on" : "Alarm off");
         enabledLabel.setTextColor(enabled ? Theme.text : Theme.dim);
-        enabledSwitch.setChecked(enabled);
+        Ui.flag(enabledFlag, enabled);
     }
 
     // ---- save ------------------------------------------------------------------------------
@@ -354,6 +414,7 @@ final class AlarmEditScreen extends Screen {
         al.minute = minute;
         al.days = days;
         al.enabled = enabled;
+        al.name = name;
         if (isNew) al.id = Store.newId(a);
         Store.upsert(a, al);
         Sched.rescheduleAll(a);

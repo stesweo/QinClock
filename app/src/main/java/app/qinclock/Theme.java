@@ -37,6 +37,11 @@ final class Theme {
         return MaterialColors.getColor(c, attr, Color.MAGENTA);
     }
 
+    /** The faint "unlit" shade of an LCD element. */
+    static int ghost(int color) {
+        return (color & 0x00FFFFFF) | 0x1C000000;
+    }
+
     static int dp(float v) {
         return Math.round(v * density);
     }
@@ -49,12 +54,12 @@ final class Theme {
         return g;
     }
 
-    /** Resting card, or a strongly outlined card while focused (the D-pad cursor). */
+    /** LCD panel; a heavy ink frame marks the D-pad cursor. */
     static Drawable rowBg() {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_focused}, shape(cardHi, accent, 2.5f, 12));
-        s.addState(new int[]{android.R.attr.state_pressed}, shape(cardHi, accent, 2.5f, 12));
-        s.addState(new int[]{}, shape(card, 0, 0, 12));
+        s.addState(new int[]{android.R.attr.state_focused}, shape(cardHi, accent, 3, 4));
+        s.addState(new int[]{android.R.attr.state_pressed}, shape(cardHi, accent, 3, 4));
+        s.addState(new int[]{}, shape(card, ghost(text), 1, 4));
         return s;
     }
 }

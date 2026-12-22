@@ -1,24 +1,24 @@
 <resources>
-    <!-- "Ember" dark variant: near-black surface, amber primary. -->
+    <!-- Dark: LCD with the backlight on, glowing teal on near-black. -->
     <style name="Theme.QinClock" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#FFB347</item>
-        <item name="colorOnPrimary">#472A00</item>
-        <item name="colorPrimaryContainer">#653D00</item>
-        <item name="colorOnPrimaryContainer">#FFDDB8</item>
+        <item name="colorPrimary">#7CF5D0</item>
+        <item name="colorOnPrimary">#03110F</item>
+        <item name="colorPrimaryContainer">#7CF5D0</item>
+        <item name="colorOnPrimaryContainer">#03110F</item>
         <item name="colorSecondary">#E6C18D</item>
         <item name="colorOnSecondary">#432C06</item>
         <item name="colorSecondaryContainer">#5C4219</item>
         <item name="colorOnSecondaryContainer">#FFDDB0</item>
         <item name="colorTertiary">#B2CCA8</item>
         <item name="colorOnTertiary">#1F3619</item>
-        <item name="colorError">#FFB4AB</item>
+        <item name="colorError">#FF9C85</item>
         <item name="colorOnError">#690005</item>
-        <item name="colorSurface">#0E0F14</item>
-        <item name="colorOnSurface">#ECE0D4</item>
+        <item name="colorSurface">#03110F</item>
+        <item name="colorOnSurface">#7CF5D0</item>
         <item name="colorSurfaceVariant">#4F4538</item>
-        <item name="colorOnSurfaceVariant">#D3C4B4</item>
-        <item name="colorSurfaceContainerHigh">#1D1F28</item>
-        <item name="colorSurfaceContainerHighest">#282B36</item>
+        <item name="colorOnSurfaceVariant">#4FAF99</item>
+        <item name="colorSurfaceContainerHigh">#08201C</item>
+        <item name="colorSurfaceContainerHighest">#0F332C</item>
         <item name="colorOutline">#9C8F80</item>
         <item name="android:windowBackground">?attr/colorSurface</item>
         <item name="android:navigationBarColor">?attr/colorSurface</item>
