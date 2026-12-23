@@ -1,5 +1,6 @@
 package app.qinclock;
 
+import android.os.SystemClock;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -69,7 +70,8 @@ final class Dial extends View {
         paint.setTextSize(r * 0.17f);
         c.drawText(":" + two(sec), cx, cy + r * 0.42f, paint);
 
-        postInvalidateDelayed(1000 - System.currentTimeMillis() % 1000 + 5);
+        // In step with Android's own clocks, which tick on uptime seconds.
+        postInvalidateDelayed(1000 - SystemClock.uptimeMillis() % 1000);
     }
 
     private static String two(int v) {
