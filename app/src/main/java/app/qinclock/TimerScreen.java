@@ -16,7 +16,7 @@ import android.widget.Toast;
  */
 final class TimerScreen extends Screen {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private SegView disp;
+    private Digits disp;
     private TextView sub;
     private Bar bar;
     private int digits = 500; // HHMMSS as a number, e.g. 500 = 00:05:00
@@ -40,7 +40,7 @@ final class TimerScreen extends Screen {
         col.setGravity(Gravity.CENTER);
         col.setPadding(Theme.dp(8), 0, Theme.dp(8), 0);
 
-        disp = new SegView(a, 48, Theme.text);
+        disp = new Digits(a, 48, Theme.text);
         disp.setText("00:05:00");
 
         sub = Ui.text(a, "", 14, Theme.dim);

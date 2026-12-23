@@ -3,7 +3,6 @@ package app.qinclock;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.appcompat.app.AppCompatDelegate;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,18 +75,6 @@ final class Store {
     }
 
     // ---- settings --------------------------------------------------------------------------
-
-    /** 0 = dark, 1 = light, 2 = follow system. */
-    static int theme(Context c) { return sp(c).getInt("theme", 0); }
-    static void setTheme(Context c, int v) { sp(c).edit().putInt("theme", v).apply(); }
-
-    static int nightMode(Context c) {
-        switch (theme(c)) {
-            case 1: return AppCompatDelegate.MODE_NIGHT_NO;
-            case 2: return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-            default: return AppCompatDelegate.MODE_NIGHT_YES;
-        }
-    }
 
     /** 0 = follow system, 1 = 12-hour, 2 = 24-hour. */
     static int clockMode(Context c) { return sp(c).getInt("clock", 0); }
