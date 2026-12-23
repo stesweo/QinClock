@@ -1,5 +1,6 @@
 package app.qinclock;
 
+import android.os.SystemClock;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -22,7 +23,8 @@ final class WorldScreen extends Screen {
         @Override
         public void run() {
             for (Runnable r : updaters) r.run();
-            if (ticking) handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000 + 5);
+            // Tick on uptime seconds, as Android's own clocks do, so both change together.
+            if (ticking) handler.postAtTime(this, (SystemClock.uptimeMillis() / 1000 + 1) * 1000);
         }
     };
 

@@ -1,5 +1,6 @@
 package app.qinclock;
 
+import android.os.SystemClock;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -43,7 +44,8 @@ public class MainActivity extends AppCompatActivity {
             date.setText(Fmt.date());
             now.setText(Fmt.digits(MainActivity.this, t));
             amPm.setText(Fmt.is24(MainActivity.this) ? "" : t.get(Calendar.AM_PM) == Calendar.AM ? "AM" : "PM");
-            handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000 + 5);
+            // Tick on uptime seconds, as Android's own clocks do, so both change together.
+            handler.postAtTime(this, (SystemClock.uptimeMillis() / 1000 + 1) * 1000);
         }
     };
     private int cur;
