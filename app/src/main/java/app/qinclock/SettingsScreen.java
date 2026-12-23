@@ -12,16 +12,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatDelegate;
-
 /** Few settings, all cycled with OK. */
 final class SettingsScreen extends Screen {
-    private static final String[] THEMES = {"Dark", "Light", "System"};
     private static final String[] CLOCKS = {"System", "12-hour", "24-hour"};
     private static final int[] SNOOZE = {5, 10, 15, 20};
     private static final int[] SILENCE = {1, 5, 10, 15};
 
-    private TextView vTheme;
     private TextView vClock;
     private TextView vSnooze;
     private TextView vSilence;
@@ -40,10 +36,6 @@ final class SettingsScreen extends Screen {
     @Override
     View build() {
         LinearLayout col = Ui.column(a);
-        vTheme = setting(col, "Theme", v -> {
-            Store.setTheme(a, (Store.theme(a) + 1) % THEMES.length);
-            AppCompatDelegate.setDefaultNightMode(Store.nightMode(a)); // recreates the activity
-        });
         vClock = setting(col, "Clock format", v -> {
             Store.setClockMode(a, (Store.clockMode(a) + 1) % CLOCKS.length);
             render();
@@ -116,7 +108,6 @@ final class SettingsScreen extends Screen {
     }
 
     private void render() {
-        vTheme.setText(THEMES[Store.theme(a)]);
         vClock.setText(CLOCKS[Store.clockMode(a)]);
         vSnooze.setText(Store.snoozeMin(a) + " min");
         vSilence.setText(Store.silenceMin(a) + " min");

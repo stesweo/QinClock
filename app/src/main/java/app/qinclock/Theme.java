@@ -3,7 +3,6 @@ package app.qinclock;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 
 import com.google.android.material.color.MaterialColors;
@@ -17,6 +16,8 @@ final class Theme {
     private Theme() {}
 
     static int surface, card, cardHi, text, dim, accent, onAccent, accentCont, onAccentCont, error;
+    /** Idle frames and unlit ticks. */
+    static final int line = 0xFF1B6E62;
     private static float density = 2f;
 
     static void init(Context c) {
@@ -39,27 +40,24 @@ final class Theme {
 
     /** The faint "unlit" shade of an LCD element. */
     static int ghost(int color) {
-        return (color & 0x00FFFFFF) | 0x1C000000;
+        return (color & 0x00FFFFFF) | 0x38000000;
     }
 
     static int dp(float v) {
         return Math.round(v * density);
     }
 
-    static GradientDrawable shape(int fill, int stroke, float strokeDp, float radiusDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(dp(radiusDp));
-        if (strokeDp > 0) g.setStroke(dp(strokeDp), stroke);
-        return g;
+    /** A cut-corner panel. */
+    static Drawable shape(int fill, int stroke, float strokeDp, float cutDp) {
+        return new Frame(fill, stroke, dp(strokeDp), dp(Math.min(cutDp * 2f, 14f)));
     }
 
-    /** LCD panel; a heavy ink frame marks the D-pad cursor. */
+    /** Terminal panel; a bright heavy frame marks the D-pad cursor. */
     static Drawable rowBg() {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_focused}, shape(cardHi, accent, 3, 4));
-        s.addState(new int[]{android.R.attr.state_pressed}, shape(cardHi, accent, 3, 4));
-        s.addState(new int[]{}, shape(card, ghost(text), 1, 4));
+        s.addState(new int[]{android.R.attr.state_focused}, shape(cardHi, text, 2.5f, 6));
+        s.addState(new int[]{android.R.attr.state_pressed}, shape(cardHi, text, 2.5f, 6));
+        s.addState(new int[]{}, shape(card, line, 1, 6));
         return s;
     }
 }

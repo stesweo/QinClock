@@ -43,8 +43,8 @@ final class AlarmEditScreen extends Screen {
 
     private LinearLayout timeRow;
     private LinearLayout daysRow;
-    private SegView tvH;
-    private SegView tvM;
+    private Digits tvH;
+    private Digits tvM;
     private TextView tvAp;
     private TextView daysLabel;
     private TextView enabledLabel;
@@ -95,7 +95,7 @@ final class AlarmEditScreen extends Screen {
         tvM = timeField();
         tvAp = Ui.text(a, "", 20, Theme.text);
         tvAp.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(6));
-        SegView colon = new SegView(a, 46, Theme.text);
+        Digits colon = new Digits(a, 46, Theme.text);
         colon.setText(":");
         timeRow.addView(tvH);
         timeRow.addView(colon);
@@ -229,14 +229,14 @@ final class AlarmEditScreen extends Screen {
 
     // ---- time editing ----------------------------------------------------------------------
 
-    private SegView timeField() {
-        SegView t = new SegView(a, 46, Theme.text);
+    private Digits timeField() {
+        Digits t = new Digits(a, 46, Theme.text);
         t.setText("00");
         t.setPadding(Theme.dp(5), Theme.dp(5), Theme.dp(5), Theme.dp(5));
         return t;
     }
 
-    private void style(SegView t, boolean selected) {
+    private void style(Digits t, boolean selected) {
         t.setBackground(selected ? Theme.shape(Theme.accent, 0, 0, 4) : null);
         t.setColor(selected ? Theme.onAccent : Theme.text);
     }

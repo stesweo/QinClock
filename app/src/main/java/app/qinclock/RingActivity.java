@@ -30,8 +30,8 @@ import java.util.Calendar;
 public class RingActivity extends AppCompatActivity {
     // Always the backlit palette, whatever the app theme: a ring screen should not glare.
     private static final int BLACK = 0xFF000000;
-    private static final int GLOW = 0xFF7CF5D0;
-    private static final int FADED = 0xFF4FAF99;
+    private static final int GLOW = 0xFF6EFAE1;
+    private static final int FADED = 0xFF43B8A6;
 
     /** Ignore OK right after appearing, so a press meant for another app does not dismiss. */
     private static final long OK_GUARD_MS = 700;
@@ -126,8 +126,6 @@ public class RingActivity extends AppCompatActivity {
         TextView date = Ui.text(this, Fmt.date(), 13, FADED);
         date.setLetterSpacing(0.15f);
         col.addView(date, wrap(0));
-        space(col, 1f);
-
         LinearLayout title = new LinearLayout(this);
         title.setGravity(Gravity.CENTER_VERTICAL);
         ImageView icon = new ImageView(this);
@@ -141,14 +139,12 @@ public class RingActivity extends AppCompatActivity {
         kind.setMaxWidth(getResources().getDisplayMetrics().widthPixels - Theme.dp(52));
         if (al != null && !al.name.isEmpty()) kind.setText(al.name);
         title.addView(kind);
-        col.addView(title, wrap(0));
+        col.addView(title, wrap(12));
 
-        SegView time = new SegView(this, 80, GLOW);
-        time.setText(alarm ? Fmt.two(is24 ? h : Fmt.h12(h)) + ":" + Fmt.two(m) : "00:00");
-        col.addView(time, wrap(14));
+        Dial dial = new Dial(this, 220);
+        dial.setTime(alarm ? Fmt.two(is24 ? h : Fmt.h12(h)) + ":" + Fmt.two(m) : "00:00");
+        col.addView(dial, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         if (alarm && !is24) col.addView(Ui.text(this, h < 12 ? "AM" : "PM", 14, FADED), wrap(8));
-        space(col, 1.4f);
-
         if (alarm) {
             button(col, "SNOOZE", "BACK \u00B7 " + Store.snoozeMin(this) + " MIN", true,
                     RingService.ACTION_SNOOZE);
@@ -170,11 +166,7 @@ public class RingActivity extends AppCompatActivity {
         return p;
     }
 
-    private void space(LinearLayout parent, float weight) {
-        parent.addView(new View(this), new LinearLayout.LayoutParams(0, 0, weight));
-    }
-
-    /** Big pill with its key printed underneath. Also tappable, but never focusable. */
+    /** Big framed button with its key printed underneath. Also tappable, but never focusable. */
     private void button(LinearLayout parent, String label, String key, boolean solid, String action) {
         LinearLayout b = Ui.column(this);
         b.setGravity(Gravity.CENTER);

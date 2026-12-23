@@ -7,6 +7,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,6 +44,9 @@ final class AlarmsScreen extends Screen {
         if (f != null && f.getTag() instanceof Integer) focusId = (Integer) f.getTag();
 
         list.removeAllViews();
+
+        list.addView(new Dial(a, 140), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(140)));
 
         if (SettingsScreen.missingAccess(a) != null) {
             LinearLayout warn = Ui.row(a, true);
@@ -92,7 +96,7 @@ final class AlarmsScreen extends Screen {
 
         LinearLayout time = new LinearLayout(a);
         time.setGravity(Gravity.BOTTOM);
-        SegView digits = new SegView(a, 30, color);
+        Digits digits = new Digits(a, 30, color);
         digits.setText(Fmt.two(is24 ? al.hour : Fmt.h12(al.hour)) + ":" + Fmt.two(al.minute));
         time.addView(digits);
         if (!is24) {

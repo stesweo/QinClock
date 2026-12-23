@@ -33,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView hint;
     private TextView date;
     private TextView amPm;
-    private SegView now;
+    private Digits now;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = new Runnable() {
@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
         top.setGravity(android.view.Gravity.CENTER_VERTICAL);
         date = Ui.text(this, Fmt.date(), 11, Theme.dim);
         top.addView(date, Ui.weight(1f));
-        now = new SegView(this, 20, Theme.text);
+        now = new Digits(this, 20, Theme.text);
         top.addView(now);
         amPm = Ui.text(this, "", 10, Theme.text);
         amPm.setPadding(Theme.dp(3), 0, 0, 0);
@@ -90,10 +90,10 @@ public class MainActivity extends AppCompatActivity {
 
         content = new FrameLayout(this);
 
-        hint = Ui.text(this, "", 11, Theme.onAccent);
+        hint = Ui.text(this, "", 11, Theme.dim);
         hint.setGravity(android.view.Gravity.CENTER);
         hint.setPadding(Theme.dp(2), Theme.dp(4), Theme.dp(2), Theme.dp(4));
-        hint.setBackground(Theme.shape(Theme.accent, 0, 0, 3));
+        hint.setBackground(Theme.shape(0, Theme.line, 1, 4));
 
         root.addView(tabBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -185,9 +185,13 @@ public class MainActivity extends AppCompatActivity {
             for (int i = 0; i < TABS.length; i++) {
                 boolean sel = i == cur;
                 tabViews[i].setTextColor(sel ? Theme.onAccentCont : Theme.dim);
-                tabViews[i].setBackground(sel ? Theme.shape(Theme.accentCont, 0, 0, 3) : null);
+                tabViews[i].setBackground(sel ? Theme.shape(Theme.accentCont, Theme.text, 1, 4) : null);
             }
         }
+        // The alarm list has the dial, so the small header clock would only repeat it.
+        int small = !sub && cur == 0 ? View.INVISIBLE : View.VISIBLE;
+        now.setVisibility(small);
+        amPm.setVisibility(small);
         refreshHint();
         if (resumed) s.show();
         s.focusFirst();

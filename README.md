@@ -1,8 +1,8 @@
 # Clock
 
 A D-pad-first clock app for the Qin F21 Pro (2.8" 640x480 portrait, LineageOS): alarms, timer,
-stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), styled like a retro
-LCD digital watch.
+stopwatch, world clock. Written from scratch (not a fork of LineageOS DeskClock), styled like a retro-futurist
+terminal: teal on pitch black.
 
 ## Build
 Open this folder in Android Studio (Hedgehog or newer, JDK 17) and press Run, or from a shell with
@@ -49,7 +49,7 @@ Apps cannot read the power key, so the app treats "screen turned off while ringi
 
 ## Theme
 `res/values/themes.xml` (light) and `res/values-night/themes.xml` (dark) define the
-Material 3 color roles (dark is a teal "backlight", light a grey-green LCD). `Theme.java` reads those roles, so changing the palette is XML-only.
+Material 3 color roles. `Theme.java` reads those roles, so changing the palette is XML-only.
 Setup tab: Dark / Light / System.
 
 ## Known limits
