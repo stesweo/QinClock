@@ -56,3 +56,5 @@ Setup tab: Dark / Light / System.
 - Snooze does not survive a reboot (alarms and timers do).
 - English strings are hardcoded to keep the app small.
 - Android 14+ may ask you to allow full-screen notifications for the ring screen.
+
+The font is Cascadia Mono by Microsoft, under the SIL Open Font License (`app/src/main/assets/OFL.txt`).

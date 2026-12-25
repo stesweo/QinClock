@@ -1,6 +1,10 @@
 package app.qinclock;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
@@ -19,9 +23,18 @@ final class Theme {
     /** Idle frames and unlit ticks. */
     static final int line = 0xFF1B6E62;
     private static float density = 2f;
+    /** Cascadia Mono Bold, bundled in assets (SIL Open Font License, see OFL.txt beside it). */
+    static Typeface font = Typeface.DEFAULT_BOLD;
 
     static void init(Context c) {
         density = c.getResources().getDisplayMetrics().density;
+        if (font == Typeface.DEFAULT_BOLD) {
+            font = new Typeface.Builder(c.getApplicationContext().getAssets(), "CascadiaMono.ttf")
+                    .setFontVariationSettings("'wght' 700")
+                    .setWeight(700)
+                    .setFallback("monospace")
+                    .build();
+        }
         surface = col(c, com.google.android.material.R.attr.colorSurface);
         card = col(c, com.google.android.material.R.attr.colorSurfaceContainerHigh);
         cardHi = col(c, com.google.android.material.R.attr.colorSurfaceContainerHighest);
@@ -41,6 +54,15 @@ final class Theme {
     /** The faint "unlit" shade of an LCD element. */
     static int ghost(int color) {
         return (color & 0x00FFFFFF) | 0x38000000;
+    }
+
+    /** For views the system builds, such as a dialog's title and buttons. */
+    static void applyFont(View v) {
+        if (v instanceof TextView) ((TextView) v).setTypeface(font);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) applyFont(g.getChildAt(i));
+        }
     }
 
     static int dp(float v) {

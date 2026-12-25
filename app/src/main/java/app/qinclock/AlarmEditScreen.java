@@ -370,6 +370,7 @@ final class AlarmEditScreen extends Screen {
         });
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         d.show();
+        Theme.applyFont(d.getWindow().getDecorView());
         in.requestFocus();
     }
 

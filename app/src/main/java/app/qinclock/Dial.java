@@ -4,7 +4,6 @@ import android.os.SystemClock;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.view.View;
 
 import java.util.Calendar;
@@ -21,7 +20,7 @@ final class Dial extends View {
     Dial(Context c, float sizeDp) {
         super(c);
         size = Theme.dp(sizeDp);
-        paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        paint.setTypeface(Theme.font);
         paint.setTextAlign(Paint.Align.CENTER);
     }
 

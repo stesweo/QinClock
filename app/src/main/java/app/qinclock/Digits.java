@@ -3,12 +3,11 @@ package app.qinclock;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.view.View;
 
 /** Large glowing monospace numerals; shrinks to fit a narrow parent. */
 final class Digits extends View {
-    private static final float CAP = 0.73f; // digit height as a share of the text size
+    private static final float CAP = 0.70f; // digit height as a share of the text size
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float height;
@@ -19,7 +18,7 @@ final class Digits extends View {
         super(c);
         this.height = Theme.dp(heightDp);
         this.color = color;
-        paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        paint.setTypeface(Theme.font);
     }
 
     void setText(String s) {
