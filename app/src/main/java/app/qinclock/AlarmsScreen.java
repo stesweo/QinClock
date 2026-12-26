@@ -45,8 +45,8 @@ final class AlarmsScreen extends Screen {
 
         list.removeAllViews();
 
-        list.addView(new Dial(a, 140), new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(140)));
+        list.addView(new Dial(a, 200), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(200)));
 
         if (SettingsScreen.missingAccess(a) != null) {
             LinearLayout warn = Ui.row(a, true);

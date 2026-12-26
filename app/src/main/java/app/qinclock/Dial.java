@@ -62,7 +62,7 @@ final class Dial extends View {
         }
         paint.setColor(Theme.text);
         paint.setShadowLayer(Theme.dp(6), 0, 0, (Theme.text & 0xFFFFFF) | 0x99000000);
-        paint.setTextSize(r * 0.46f);
+        paint.setTextSize(r * 0.5f);
         c.drawText(time, cx, cy + r * 0.11f, paint);
         paint.clearShadowLayer();
         paint.setColor(Theme.dim);

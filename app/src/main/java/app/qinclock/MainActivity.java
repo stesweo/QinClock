@@ -65,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
         top.setGravity(android.view.Gravity.CENTER_VERTICAL);
         date = Ui.text(this, Fmt.date(), 11, Theme.dim);
         top.addView(date, Ui.weight(1f));
-        now = new Digits(this, 20, Theme.text);
+        now = new Digits(this, 28, Theme.text);
         top.addView(now);
         amPm = Ui.text(this, "", 10, Theme.text);
         amPm.setPadding(Theme.dp(3), 0, 0, 0);

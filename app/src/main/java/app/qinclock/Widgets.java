@@ -61,9 +61,9 @@ public final class Widgets {
         String next = nextAlarm(c);
         Typeface font = c.getResources().getFont(R.font.cascadia);
 
-        // Large: "08:02 37" with the seconds (and AM/PM) small and dim.
+        // Large: "08:02", with AM/PM small and dim.
         RemoteViews large = views(c, R.layout.widget_large);
-        format(large, R.id.time, h24 ? small("HH:mm ss", 3) : small("h:mm ss a", 5));
+        format(large, R.id.time, h24 ? "HH:mm" : small("h:mm a", 2));
         image(c, large, R.id.date, date, font, 15, DIM);
         alarm(c, large, next, font, 13);
         m.updateAppWidget(new ComponentName(c, Large.class), large);

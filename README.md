@@ -59,5 +59,5 @@ Setup tab: Dark / Light / System.
 
 The font is Cascadia Mono by Microsoft, under the SIL Open Font License (`app/src/main/assets/OFL.txt`).
 
-Three home screen widgets: 4 × 2 (time with seconds, date, next alarm), a 4 × 1 strip and a
+Three home screen widgets: 4 × 2 (time, date, next alarm), a 4 × 1 strip and a
 2 × 2 square. Tapping one opens the app.
