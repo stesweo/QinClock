@@ -23,17 +23,13 @@ final class Theme {
     /** Idle frames and unlit ticks. */
     static final int line = 0xFF1B6E62;
     private static float density = 2f;
-    /** Cascadia Mono Bold, bundled in assets (SIL Open Font License, see OFL.txt beside it). */
+    /** Cascadia Mono Bold, bundled in res/font (SIL Open Font License, see assets/OFL.txt). */
     static Typeface font = Typeface.DEFAULT_BOLD;
 
     static void init(Context c) {
         density = c.getResources().getDisplayMetrics().density;
         if (font == Typeface.DEFAULT_BOLD) {
-            font = new Typeface.Builder(c.getApplicationContext().getAssets(), "CascadiaMono.ttf")
-                    .setFontVariationSettings("'wght' 700")
-                    .setWeight(700)
-                    .setFallback("monospace")
-                    .build();
+            font = c.getResources().getFont(R.font.cascadia);
         }
         surface = col(c, com.google.android.material.R.attr.colorSurface);
         card = col(c, com.google.android.material.R.attr.colorSurfaceContainerHigh);

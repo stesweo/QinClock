@@ -65,6 +65,7 @@ final class Sched {
             if (a.enabled) schedule(c, a);
             else cancelAlarm(c, a.id);
         }
+        Widgets.refresh(c);
     }
 
     static void snooze(Context c, int alarmId, long when) {

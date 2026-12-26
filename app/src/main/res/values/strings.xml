@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Clock</string>
+    <string name="alarm">Next alarm</string>
+    <string name="widget_large">Clock 4 × 2</string>
+    <string name="widget_strip">Clock strip</string>
+    <string name="widget_square">Clock square</string>
 </resources>

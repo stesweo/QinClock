@@ -38,6 +38,7 @@ final class SettingsScreen extends Screen {
         LinearLayout col = Ui.column(a);
         vClock = setting(col, "Clock format", v -> {
             Store.setClockMode(a, (Store.clockMode(a) + 1) % CLOCKS.length);
+            Widgets.refresh(a);
             render();
         });
         vSnooze = setting(col, "Snooze length", v -> {

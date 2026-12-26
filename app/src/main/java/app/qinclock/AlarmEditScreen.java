@@ -203,6 +203,7 @@ final class AlarmEditScreen extends Screen {
                 } else {
                     Store.delete(a, al.id);
                     Sched.cancelAlarm(a, al.id);
+                    Widgets.refresh(a);
                     skipSave = true;
                     a.pop();
                 }
